@@ -16,8 +16,10 @@
 
 register_fprime_library(
     AUTOCODER_INPUTS
+        "${CMAKE_CURRENT_LIST_DIR}/Types.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/IMU_Manager.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/ImuStateMachine.fpp"
+        
     SOURCES
         "${CMAKE_CURRENT_LIST_DIR}/IMU_Manager.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/ImuHelpers.cpp"

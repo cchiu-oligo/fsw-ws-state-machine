@@ -26,6 +26,38 @@ module LedBlinker {
         @ Use the IMUStateMachine
         state machine instance imuStateMachine: ImuStateMachine
 
+        param ACCELLEROMETER_RANGE: AccelerationRange default AccelerationRange.RANGE_2G
+        param GYROSCOPE_RANGE: GyroscopeRange default GyroscopeRange.RANGE_250DEG
+
+        event ImuWaitReset(deviceAddr: U8) \
+            severity activity low \
+            format "Waiting for IMU reset at address {}"
+
+        event ImuReset(deviceAddr: U8) \
+            severity activity low \
+            format "IMU reset successful at address {}"
+        
+        event ImuResetFailed(deviceAddr: U8, resetValue: U8) \
+            severity warning high \
+            format "IMU reset failed at address {} with reset value {}"
+
+        event ResetNotSent(deviceAddr: U8) \
+            severity warning high \
+            format "Failed to send reset command to IMU at address {}"
+
+        event AccelRangeSet(range: U8) \
+            severity activity low \
+            format "Accelerometer range set to {}"
+
+        event GyroRangeSet(range: U8) \
+            severity activity low \
+            format "Gyroscope range set to {}"
+
+        event I2cError(deviceAddr: U8, status: Drv.I2cStatus) \
+            severity warning high \
+            format "I2C error with device at address {}: status code {}"
+
+
         ##############################################################################
         #### Uncomment the following examples to start customizing your component ####
         ##############################################################################

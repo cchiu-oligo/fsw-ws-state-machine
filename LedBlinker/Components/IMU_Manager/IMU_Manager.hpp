@@ -9,6 +9,8 @@
 
 #include "LedBlinker/Components/IMU_Manager/IMU_ManagerComponentAc.hpp"
 #include "LedBlinker/Components/IMU_Manager/ImuTypes.hpp"
+#include "LedBlinker/Components/IMU_Manager/AccelerationRangeEnumAc.hpp"
+#include "LedBlinker/Components/IMU_Manager/GyroscopeRangeEnumAc.hpp"
 
 namespace LedBlinker {
 
@@ -37,16 +39,66 @@ class IMU_Manager final : public IMU_ManagerComponentBase {
                          U32 cmdSeq            //!< The command sequence number
                          ) override;
 
+  private:
+    // ----------------------------------------------------------------------
+    // Implementations for internal state machine actions
+    // ----------------------------------------------------------------------
+    
+    // update parameters
+    void parameterUpdated(FwPrmIdType id) override;
+
+    //! Implementation for action doReset of state machine LedBlinker_ImuStateMachine
+    //!
+    //! Perform reset commands
+    void LedBlinker_ImuStateMachine_action_doReset(SmId smId,                                 //!< The state machine id
+                                                   LedBlinker_ImuStateMachine::Signal signal  //!< The signal
+                                                   ) override;
+
+    //! Implementation for action checkReset of state machine LedBlinker_ImuStateMachine
+    //!
+    //! Check if reset was successful
+    void LedBlinker_ImuStateMachine_action_checkReset(SmId smId,  //!< The state machine id
+                                                      LedBlinker_ImuStateMachine::Signal signal  //!< The signal
+                                                      ) override;
+
+    //! Implementation for action doEnable of state machine LedBlinker_ImuStateMachine
+    //!
+    //! Perform enable commands
+    void LedBlinker_ImuStateMachine_action_doEnable(SmId smId,                                 //!< The state machine id
+                                                    LedBlinker_ImuStateMachine::Signal signal  //!< The signal
+                                                    ) override;
+
+    //! Implementation for action doConfigure of state machine LedBlinker_ImuStateMachine
+    //!
+    //! Perform configuration commands
+    void LedBlinker_ImuStateMachine_action_doConfigure(SmId smId,  //!< The state machine id
+                                                       LedBlinker_ImuStateMachine::Signal signal  //!< The signal
+                                                       ) override;
+
+    //! Implementation for action doRead of state machine LedBlinker_ImuStateMachine
+    //!
+    //! Read the IMU data
+    void LedBlinker_ImuStateMachine_action_doRead(SmId smId,                                 //!< The state machine id
+                                                  LedBlinker_ImuStateMachine::Signal signal  //!< The signal
+                                                  ) override;
+     U32 tickCnt = 10;
+     U32 curTick = 0;
+     U8 resetValue = 0;
+
+    // ----------------------------------------------------------------------
+    // Private helper functions
+    // ----------------------------------------------------------------------
+
     Drv::I2cStatus reset();
-    Drv::I2cStatus read_reset(U8& value);
+    Drv::I2cStatus read_reset(U8& resetValue);
     Drv::I2cStatus enable();
     Drv::I2cStatus configure_device();
     Drv::I2cStatus read(ImuData& imuData);
+    Drv::I2cStatus bus_write_out(Fw::Buffer& writeBuffer, Fw::Buffer& readBuffer);
     RawImuData deserialize_raw_data(Fw::Buffer& buffer);
-    ImuData convert_raw_data(const RawImuData& raw, const AccelerationRange& accelerationRange, const GyroscopeRange& gyroscopeRange);
-    U8 accelerometer_range_to_register(AccelerationRange range);
+    ImuData convert_raw_data(const RawImuData& raw, const LedBlinker::AccelerationRange& accelerationRange, const GyroscopeRange& gyroscopeRange);
+    U8 accelerometer_range_to_register(LedBlinker::AccelerationRange range);
     U8 gyroscope_range_to_register(GyroscopeRange range);
-    Drv::I2cStatus bus_write(Fw::Buffer& writeBuffer, Fw::Buffer& readBuffer);
   };
 
 }  // namespace LedBlinker
